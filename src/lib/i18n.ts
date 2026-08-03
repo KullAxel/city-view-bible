@@ -1,0 +1,76 @@
+import type { UiLang } from './storage'
+
+const copy = {
+  en: {
+    brand: 'City View Bible',
+    tagline: 'Scripture for everyday life and Sunday morning.',
+    continueReading: 'Continue reading',
+    browseBooks: 'Browse books',
+    jumpPlaceholder: 'John 3:16 or Juan 3:16',
+    jump: 'Go',
+    jumpInvalid: 'Try a reference like John 3:16',
+    oldTestament: 'Old Testament',
+    newTestament: 'New Testament',
+    chapters: 'Chapters',
+    bookmarks: 'Bookmarks',
+    bookmark: 'Bookmark',
+    bookmarked: 'Saved',
+    removeBookmark: 'Remove',
+    noBookmarks: 'No bookmarks yet. Save a chapter while you read.',
+    about: 'About',
+    previous: 'Previous',
+    next: 'Next',
+    loading: 'Loading Scripture…',
+    error: 'Could not load this passage. Check your connection and try again.',
+    retry: 'Retry',
+    home: 'Home',
+    translation: 'Translation',
+    language: 'Language',
+    aboutTitle: 'About this demo',
+    aboutBody:
+      'City View Bible is a demo study app for City View Church (San Diego). Open it on your phone anytime to read Scripture, or jump to a passage when the pastor calls it out on Sunday.',
+    licensesTitle: 'Translations & credit',
+    poweredBy: 'Scripture text via the free HelloAO Bible API.',
+    installHint: 'Tip: use “Add to Home Screen” for an app-like shortcut.',
+    verseOf: 'Verse',
+  },
+  es: {
+    brand: 'Biblia City View',
+    tagline: 'La Escritura para cada día y el domingo por la mañana.',
+    continueReading: 'Continuar leyendo',
+    browseBooks: 'Ver libros',
+    jumpPlaceholder: 'Juan 3:16 o John 3:16',
+    jump: 'Ir',
+    jumpInvalid: 'Prueba una referencia como Juan 3:16',
+    oldTestament: 'Antiguo Testamento',
+    newTestament: 'Nuevo Testamento',
+    chapters: 'Capítulos',
+    bookmarks: 'Marcadores',
+    bookmark: 'Marcar',
+    bookmarked: 'Guardado',
+    removeBookmark: 'Quitar',
+    noBookmarks: 'Aún no hay marcadores. Guarda un capítulo mientras lees.',
+    about: 'Acerca de',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    loading: 'Cargando la Escritura…',
+    error: 'No se pudo cargar este pasaje. Revisa tu conexión e inténtalo de nuevo.',
+    retry: 'Reintentar',
+    home: 'Inicio',
+    translation: 'Traducción',
+    language: 'Idioma',
+    aboutTitle: 'Acerca de esta demo',
+    aboutBody:
+      'Biblia City View es una app demo para City View Church (San Diego). Ábrela en tu teléfono para leer la Biblia en cualquier momento, o salta al pasaje cuando el pastor lo indique el domingo.',
+    licensesTitle: 'Traducciones y créditos',
+    poweredBy: 'Texto bíblico mediante la API gratuita HelloAO.',
+    installHint: 'Consejo: usa “Añadir a pantalla de inicio” para un acceso rápido.',
+    verseOf: 'Versículo',
+  },
+} as const
+
+export type CopyKey = keyof typeof copy.en
+
+export function t(lang: UiLang, key: CopyKey): string {
+  return copy[lang][key]
+}
