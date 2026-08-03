@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChapterView } from '../components/ChapterView'
 import { ReferenceJump } from '../components/ReferenceJump'
 import { TranslationSelect } from '../components/TranslationSelect'
+import { useAuth } from '../context/AuthContext'
 import {
   getBooks,
   getChapter,
@@ -10,6 +11,8 @@ import {
   type ChapterResponse,
 } from '../lib/bibleApi'
 import { t } from '../lib/i18n'
+import { ensureLocalProfile } from '../lib/localStudyStore'
+import { createStudy } from '../lib/studiesApi'
 import {
   addBookmark,
   getBookmarks,
@@ -29,6 +32,7 @@ type Props = {
 
 export function ReadPage({ translationId, uiLang, onTranslationChange }: Props) {
   const navigate = useNavigate()
+  const { user, continueAsGuest } = useAuth()
   const params = useParams()
   const bookId = (params.bookId || 'JHN').toUpperCase()
   const chapter = Number(params.chapter || '1')
@@ -45,6 +49,7 @@ export function ReadPage({ translationId, uiLang, onTranslationChange }: Props) 
     () => new Set(getBookmarks().map((b) => b.id)),
   )
   const [pickingChapter, setPickingChapter] = useState(false)
+  const [studying, setStudying] = useState(false)
 
   useEffect(() => {
     if (routeTranslation !== translationId) {
@@ -129,6 +134,32 @@ export function ReadPage({ translationId, uiLang, onTranslationChange }: Props) 
   const prevRef = data?.previousChapterReference
   const nextRef = data?.nextChapterReference
 
+  async function startStudy() {
+    if (!data) return
+    setStudying(true)
+    try {
+      let userId = user?.id
+      if (!userId) {
+        continueAsGuest('Guest')
+        userId = ensureLocalProfile('Guest').id
+      }
+      const bookName = data.book.commonName || data.book.name
+      const study = await createStudy({
+        userId,
+        title: `${bookName} ${data.chapter.number}`,
+        bookId: data.book.id,
+        bookName,
+        chapter: data.chapter.number,
+        translationId: routeTranslation,
+      })
+      navigate(`/study/${study.id}`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start study')
+    } finally {
+      setStudying(false)
+    }
+  }
+
   return (
     <div className="page read-page">
       <header className="read-toolbar">
@@ -192,15 +223,25 @@ export function ReadPage({ translationId, uiLang, onTranslationChange }: Props) 
         </div>
       ) : null}
       {data && !loading ? (
-        <ChapterView
-          data={data}
-          uiLang={uiLang}
-          highlightVerse={highlightVerse}
-          bookmarked={bookmarked}
-          onToggleBookmark={toggleBookmark}
-          onPrev={prevRef ? () => goTo(prevRef.book, prevRef.chapter) : undefined}
-          onNext={nextRef ? () => goTo(nextRef.book, nextRef.chapter) : undefined}
-        />
+        <>
+          <button
+            type="button"
+            className="btn btn-primary study-cta"
+            onClick={() => void startStudy()}
+            disabled={studying}
+          >
+            {studying ? 'Opening study…' : 'Study this chapter'}
+          </button>
+          <ChapterView
+            data={data}
+            uiLang={uiLang}
+            highlightVerse={highlightVerse}
+            bookmarked={bookmarked}
+            onToggleBookmark={toggleBookmark}
+            onPrev={prevRef ? () => goTo(prevRef.book, prevRef.chapter) : undefined}
+            onNext={nextRef ? () => goTo(nextRef.book, nextRef.chapter) : undefined}
+          />
+        </>
       ) : null}
 
       <p className="translation-credit">

@@ -1,36 +1,49 @@
 # City View Bible
 
-A mobile-first Bible study web app demo for [City View Church](https://www.cityviewsd.com) (San Diego).
+A mobile-first Bible study web app for [City View Church](https://www.cityviewsd.com) (San Diego).
 
-Use it anytime to read Scripture, or quickly jump to a passage on Sunday when the pastor calls out a reference.
+**Live demo:** https://kullaxel.github.io/city-view-bible/
 
-## Demo features
+## Features
 
-- English **Berean Standard Bible (BSB)** and Spanish **Reina Valera 1909**
-- Tap-friendly book / chapter navigation
-- Jump box for references like `John 3:16` or `Juan 3:16`
-- Bookmarks + remember last place (saved on the phone)
-- Installable PWA (“Add to Home Screen”)
-- City View–inspired branding
+- Read Scripture in English (**BSB**) and Spanish (**Reina Valera 1909**)
+- Jump to references like `John 3:16` / `Juan 3:16`
+- **Study this chapter** → quote, freeform, and questions notes
+- Account / My Work: streaks, note counts, chapter coverage
+- **Share to community** to publish a study publicly
+- AI “Understand” note type is shown but disabled for a future version
+- Installable PWA
 
-## Free hosting on GitHub Pages
+## Supabase setup (required for cloud sync + church community)
 
-1. Create a GitHub repository and push this project to `main`.
-2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push (or run the **Deploy to GitHub Pages** workflow).
-4. Share the Pages URL, for example:
+Without Supabase, studies still work **locally on each phone**. With Supabase, people can sign in, sync, and share publicly.
 
-   `https://<your-github-username>.github.io/<repo-name>/`
+1. Create a free project at [supabase.com](https://supabase.com)
+2. Open **SQL Editor** → paste and run [`supabase/schema.sql`](supabase/schema.sql)
+3. In **Project Settings → API**, copy:
+   - Project URL
+   - `anon` `public` key
+4. Locally, create `.env.local`:
 
-On a phone, open the link, then use **Add to Home Screen** for a one-tap shortcut.
+```bash
+cp .env.example .env.local
+# then edit values
+```
 
-### Sunday walkthrough for leadership
+5. For GitHub Pages, add repository secrets:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
 
-1. Open the demo URL on a phone.
-2. Type `John 3:16` (or `Juan 3:16`) and tap **Go**.
-3. Switch translation between English and Español.
-4. Bookmark the chapter, go Home, then open the bookmark.
-5. Optionally install to the home screen.
+```bash
+gh secret set VITE_SUPABASE_URL --body "https://YOUR_PROJECT.supabase.co"
+gh secret set VITE_SUPABASE_ANON_KEY --body "YOUR_ANON_KEY"
+```
+
+6. In Supabase **Authentication → URL configuration**, add redirect/site URL:
+
+`https://kullaxel.github.io/city-view-bible/`
+
+7. Push to `main` (or re-run the deploy workflow).
 
 ## Local development
 
@@ -44,13 +57,15 @@ npm run build
 npm run preview
 ```
 
+## Sunday / leadership walkthrough
+
+1. Open the live URL on a phone
+2. Jump to a passage (e.g. `John 3:16`)
+3. Tap **Study this chapter**
+4. Create a Quote + Freeform note
+5. Tap **Share to community**
+6. Open **Community** and **Account** tabs
+
 ## Scripture source
 
-Text is loaded from the free [HelloAO Bible API](https://bible.helloao.org/). See in-app **About** for translation license links.
-
-## Not in this demo
-
-- Live sync with the stage / pastor clicker
-- Copyrighted translations (NIV, ESV, etc.)
-- Custom church domain
-- Amharic / Oromo / Swahili (easy to add later via HelloAO)
+[HelloAO Free Use Bible API](https://bible.helloao.org/)
